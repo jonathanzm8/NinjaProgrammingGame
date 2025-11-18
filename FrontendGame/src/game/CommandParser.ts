@@ -31,7 +31,93 @@ export class CommandParser {
     return commands
   }
 
-  private parseSingleCommand(input: string, startIndex: number): { command: Command; nextIndex: number } | null {
+// //  private parseSingleCommand(input: string, startIndex: number): { command: Command; nextIndex: number } | null {
+// //     if (startIndex >= input.length) return null
+    
+// //     const direction = input[startIndex] as 'D' | 'I' | 'S' | 'B'
+// //     if (!['D', 'I', 'S', 'B'].includes(direction)) return null
+    
+// //     let numberStr = ''
+// //     let i = startIndex + 1
+    
+// //     while (i < input.length && /\d/.test(input[i])) {
+// //       numberStr += input[i] 
+// //       i++
+// //     }
+    
+// //     if (numberStr === '') return null
+    
+// //     const steps = parseInt(numberStr, 10)
+// //     if (isNaN(steps) || steps <= 0) return null
+    
+// //     return {
+// //       command: { direction, steps },
+// //       nextIndex: i
+// //     }
+// //   }
+
+  // private parseLoop(input: string, startIndex: number): { command: LoopCommand; nextIndex: number } | null {
+  //   if (input[startIndex] !== '(') return null
+    
+  //   // Find matching closing parenthesis
+  //   let depth = 0
+  //   let i = startIndex
+  //   let endParen = -1
+    
+  //   while (i < input.length) {
+  //     if (input[i] === '(') depth++
+  //     if (input[i] === ')') {
+  //       depth--
+  //       if (depth === 0) {
+  //         endParen = i
+  //         break
+  //       }
+  //     }
+  //     i++
+  //   }
+    
+  //   if (endParen === -1) return null
+    
+  //   // Extract commands inside parentheses
+  //   const innerCommands = input.substring(startIndex + 1, endParen)
+  //   const parsedInnerCommands = this.parseCommands(innerCommands)
+    
+  //   // Check for 'x' and repetition number
+  //   i = endParen + 1
+  //   if (i >= input.length || input[i] !== 'X') return null
+    
+  //   i++ // Skip 'X'
+  //   let numberStr = ''
+    
+  //   while (i < input.length && /\d/.test(input[i])) {
+  //     numberStr += input[i]
+  //     i++
+  //   }
+    
+  //   if (numberStr === '') return null
+    
+  //   const repetitions = parseInt(numberStr, 10)
+  //   if (isNaN(repetitions) || repetitions <= 0) return null
+    
+  //   // Convert parsed commands to Command type
+  //   const commands: Command[] = []
+  //   for (const cmd of parsedInnerCommands) {
+  //     if ('direction' in cmd) {
+  //       commands.push(cmd)
+  //     } else {
+  //       // Flatten nested loops (not supported in this implementation)
+  //       commands.push(...cmd.commands)
+  //     }
+  //   }
+    
+  //   return {
+  //     command: { commands, repetitions },
+  //     nextIndex: i
+  //   }
+  // }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+private parseSingleCommand(input: string, startIndex: number): { command: Command; nextIndex: number } | null {
     if (startIndex >= input.length) return null
     
     const direction = input[startIndex] as 'D' | 'I' | 'S' | 'B'
@@ -45,21 +131,29 @@ export class CommandParser {
       i++
     }
     
-    if (numberStr === '') return null
+    let steps: number; // Declaramos steps aquí
     
-    const steps = parseInt(numberStr, 10)
-    if (isNaN(steps) || steps <= 0) return null
+    // --- INICIO DE LA CORRECCIÓN ---
+    if (numberStr === '') {
+      steps = 1; // Si no hay número, asume 1 paso (ej: 'S' -> 1)
+    } else {
+      steps = parseInt(numberStr, 10)
+      // Validar pasos solo si se proporcionó un número
+      if (isNaN(steps) || steps <= 0) return null 
+    }
+    // --- FIN DE LA CORRECCIÓN ---
     
     return {
       command: { direction, steps },
       nextIndex: i
     }
-  }
+}
 
-  private parseLoop(input: string, startIndex: number): { command: LoopCommand; nextIndex: number } | null {
+private parseLoop(input: string, startIndex: number): { command: LoopCommand; nextIndex: number } | null {
     if (input[startIndex] !== '(') return null
     
-    // Find matching closing parenthesis
+    // ... (Lógica para encontrar el paréntesis de cierre 'endParen' y extraer innerCommands - NO CAMBIA)
+    
     let depth = 0
     let i = startIndex
     let endParen = -1
@@ -78,16 +172,21 @@ export class CommandParser {
     
     if (endParen === -1) return null
     
-    // Extract commands inside parentheses
     const innerCommands = input.substring(startIndex + 1, endParen)
     const parsedInnerCommands = this.parseCommands(innerCommands)
     
     // Check for 'x' and repetition number
     i = endParen + 1
-    if (i >= input.length || input[i] !== 'X') return null
     
-    i++ // Skip 'X'
+    // --- INICIO DE LA CORRECCIÓN ---
+    // Cambiamos 'X' mayúscula por 'x' minúscula (o ambas, si quieres ser flexible)
+    if (i >= input.length || input[i] !== 'x') return null 
+    // --- FIN DE LA CORRECCIÓN ---
+    
+    i++ // Skip 'x'
     let numberStr = ''
+    
+    // ... (Resto de la lógica para capturar el número de repeticiones y devolver el comando - NO CAMBIA)
     
     while (i < input.length && /\d/.test(input[i])) {
       numberStr += input[i]
@@ -99,13 +198,11 @@ export class CommandParser {
     const repetitions = parseInt(numberStr, 10)
     if (isNaN(repetitions) || repetitions <= 0) return null
     
-    // Convert parsed commands to Command type
     const commands: Command[] = []
     for (const cmd of parsedInnerCommands) {
       if ('direction' in cmd) {
         commands.push(cmd)
       } else {
-        // Flatten nested loops (not supported in this implementation)
         commands.push(...cmd.commands)
       }
     }
@@ -114,7 +211,13 @@ export class CommandParser {
       command: { commands, repetitions },
       nextIndex: i
     }
-  }
+}
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
 
   public expandCommands(commands: (Command | LoopCommand)[]): Command[] {
     const expanded: Command[] = []

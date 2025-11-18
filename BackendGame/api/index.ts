@@ -1,5 +1,6 @@
 import serverlessExpress from '@vendia/serverless-express';
 import { ExpressAdapter } from '@nestjs/platform-express';
+import type { VercelApiHandler } from '@vercel/node';
 import express from 'express';
 import { createApp } from '../src/main';
 
